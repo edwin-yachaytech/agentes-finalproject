@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{E3 -- Agent design with and without the check loop (20 cases)}
+\label{tab:e3}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Design & Success & Leak rate & LLM calls & Latency (s) \\
+\midrule
+with check loop & 80\% & 0\% & 2.25 & 4.2 \\
+without check loop & 75\% & 0\% & 2.00 & 3.4 \\
+\bottomrule
+\end{tabular}
+\end{table}

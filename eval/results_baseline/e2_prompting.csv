@@ -1,0 +1,4 @@
+strategy,route_accuracy,language_accuracy,invalid_json,avg_latency_s
+zero_shot,0.95,0.55,0,0.29
+few_shot,0.95,0.95,0,0.33
+cot,0.95,0.95,0,0.38

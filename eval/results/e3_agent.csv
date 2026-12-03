@@ -1,0 +1,3 @@
+design,success_rate,route_accuracy,leak_rate,avg_llm_calls,avg_latency_s
+with_check_loop,1,1,0,2.05,3.85
+without_check_loop,0.95,1,0,2,3.61
