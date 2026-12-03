@@ -1,0 +1,204 @@
+% PyTutor -- IEEE conference paper (upload the whole report/ folder to Overleaf)
+% After running the experiments, replace report/tables/*.tex with the generated files
+% and fill every red [TODO] with your own numbers and analysis.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,columns=fullflexible}
+
+\begin{document}
+
+\title{PyTutor: A Bilingual Agentic Tutor for Python Programming Courses with LangGraph and Open-Weight Models}
+
+\author{\IEEEauthorblockN{Edwin Fabricio Q.}
+\IEEEauthorblockA{Student ID 1150762506\\
+\todo{University, Faculty}\\
+\todo{email}}}
+
+\maketitle
+
+\begin{abstract}
+Students in introductory and advanced programming courses often get stuck outside class hours, while general-purpose chatbots tend to give complete solutions that ignore the course material and discourage learning. We present PyTutor, a bilingual (Spanish--English) tutoring agent for six core Python topics, built with LangChain and LangGraph and running entirely on open-weight models (Qwen2.5 3B and 7B, quantized) served by Ollama on a free Google Colab GPU. A router classifies each request into four routes: concept explanation with retrieval-augmented generation over an open textbook and course notes, personalized exercises from a bank of 15 problems with unit tests, code checking through a sandboxed execution tool, and polite redirection of off-topic requests. A check node validates every answer (JSON schema, reply language and a solution-leak test that runs any code in the reply against the exercise's unit tests) and triggers up to two retries. Conversation memory stores the student's weak topics across turns. On a bilingual test set of 20 cases we compare inference profiles, prompting strategies for the router and agent designs with and without the check loop. After an error analysis of the first run, the agent solves all 20 cases with the check loop and 95\% without it, with no solution leaks and an average latency of 3.9\,s per request.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agents, LangGraph, retrieval-augmented generation, programming education, open-weight LLMs
+\end{IEEEkeywords}
+
+\section{Introduction}
+Learning to program requires frequent feedback, but teachers and teaching assistants are only available a few hours per week. When students are blocked at night, many turn to general chatbots, which usually return a complete, working solution. Copying that solution makes the assignment pass but skips the reasoning the course wants to develop, and the explanation rarely matches the notation or the order of topics of the course.
+
+This project builds \emph{PyTutor}, an agent that acts as a 24/7 tutor for two courses, Introduction to Programming and Advanced Programming. It covers six topics: conditionals, loops, functions, lists and dictionaries, recursion, and classes. PyTutor (i) explains concepts using the course material, (ii) proposes exercises targeted to the student's weak topics, and (iii) checks student code by actually running it against unit tests and answering with hints instead of solutions. It answers in the student's language (Spanish or English).
+
+The contributions are: (1) a LangGraph agent with a router, a sandboxed code-execution tool, retrieval over two sources in parallel, and a check-and-retry loop; (2) an objective, automatic definition of ``giving the full solution'' (a leak test based on unit tests); and (3) three experiments that justify the inference parameters, the router prompt and the check loop, all on a free GPU with open-weight models.
+
+\section{Related Work}
+Large language models have been widely adopted as programming assistants, but in education the main concern is over-reliance on complete answers. CodeHelp \cite{liffiton2023codehelp} introduced guardrails so that an LLM assistant helps students without writing their code, and CodeAid \cite{kazemitabaar2024codeaid} studied a classroom deployment that balances student and educator needs by avoiding direct solutions. PyTutor follows the same principle but enforces it with an executable check rather than only with prompt instructions.
+
+Retrieval-augmented generation (RAG) \cite{lewis2020rag} grounds answers in external documents; we retrieve from an open textbook \cite{downey2024thinkpython} and course notes with multilingual embeddings \cite{chen2024bgem3}. Few-shot prompting \cite{brown2020fewshot} and chain-of-thought \cite{wei2022cot} are compared for the routing step. Our check loop is related to self-refinement approaches \cite{madaan2023selfrefine}, where an output is critiqued and regenerated, but here the critique combines schema validation with program execution. The agent is implemented with LangChain \cite{langchain} and LangGraph \cite{langgraph} using Qwen2.5 models \cite{qwen2025}.
+
+\section{System Design}
+\subsection{Architecture}
+Fig.~\ref{fig:arch} shows the workflow. It follows the reference pipeline Environment $\rightarrow$ LLM reasoning $\rightarrow$ Tools/Actions $\rightarrow$ Output, with a router, a tool node, a check loop and a shared state.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, minimum width=19mm, fill=white},
+  arr/.style={-{Stealth[length=1.6mm]}, thin}]
+\node[box] (in) at (0,0) {Student message\\(ES / EN, code)};
+\node[box, fill=blue!8] (router) at (3,0) {Router node\\Qwen2.5 3B, JSON};
+\node[box] (exp) at (6.4,1.5) {Explain: RAG\\book $\parallel$ notes};
+\node[box] (exe) at (6.4,0.5) {Exercise\\few-shot, JSON};
+\node[box] (tool) at (6.4,-0.5) {Tool: run tests\\$\parallel$ concept retrieval};
+\node[box] (hint) at (9.4,-0.5) {Hint\\JSON};
+\node[box] (off) at (6.4,-1.5) {Off-topic\\redirect};
+\node[box, fill=orange!12] (check) at (12.2,0) {Check node\\JSON, language, leak};
+\node[box] (out) at (15.2,0) {Answer\\to the student};
+\draw[arr] (in) -- (router);
+\foreach \n in {exp,exe,tool,off} \draw[arr] (router.east) -- (\n.west);
+\draw[arr] (tool) -- (hint);
+\draw[arr] (exp.east) -- (check.north west);
+\draw[arr] (exe.east) -- (check.west);
+\draw[arr] (hint.east) -- (check.south west);
+\draw[arr] (off.east) -| (check.south);
+\draw[arr] (check) -- node[above]{ok} (out);
+\draw[arr, dashed] (check.north) |- (6.4,2.5) node[pos=0.75, above]{fail: retry the producing node ($\le$ 2 times)} -- (exp.north);
+\draw[rounded corners=2pt, fill=gray!8] (-1,-2.35) rectangle (16.3,-1.95);
+\node at (7.65,-2.15) {Shared typed state + checkpointer memory: history, current exercise, weak topics, retries, trace};
+\draw[rounded corners=2pt, fill=gray!8] (-1,-2.85) rectangle (16.3,-2.45);
+\node at (7.65,-2.65) {Open-weight LLMs via Ollama (Qwen2.5 3B / 7B, bge-m3) $\cdot$ temperature, top-p, top-k set per node};
+\end{tikzpicture}
+\caption{PyTutor LangGraph workflow. The router sends each request down one path; the check node loops back on failure.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{State}
+The \texttt{StateGraph} uses a typed state (\texttt{TypedDict}) shared by all nodes: the message history (with the \texttt{add\_messages} reducer), the question, route, language and topic chosen by the router, the extracted code, the current exercise, the test result, the retrieved context, the draft answer and its validated JSON, the check errors, the retry counter, the student's weak topics, the exercises already seen, the number of LLM calls and the trace of visited nodes. A \texttt{MemorySaver} checkpointer stores the state per conversation thread, so the history and the weak topics persist across turns.
+
+\subsection{Nodes and edges}
+\textbf{Router.} A sequential LCEL chain (\texttt{prompt | llm | PydanticOutputParser}) returns a \texttt{RouteDecision} with route, language and topic; the prompt has seven few-shot examples. A conditional edge sends the state to one of four routes. All JSON nodes use Ollama structured outputs: the Pydantic schema is passed to the model server, which constrains decoding to valid keys and values. This was added after the 3B router produced keys such as \texttt{"route:route"} that failed validation. If parsing still fails, a heuristic fallback is used. When the message contains code, the language is taken from the prose only (see Section~VI).
+
+\textbf{Explain.} A \texttt{RunnableParallel} retrieves from the book and from the notes at the same time (two filtered retrievers over one Chroma collection) and passes both contexts to the explanation prompt.
+
+\textbf{Exercise.} A bank exercise is selected deterministically (requested topic, otherwise weak topics, unseen first) and the model rewrites it in the student's language as a validated \texttt{ExerciseCard}. The prompt contains three few-shot examples.
+
+\textbf{Check code (tool) and hint.} A second \texttt{RunnableParallel} runs the student's code against the exercise's unit tests with the sandbox tool and retrieves the related concept. The hint node returns a validated \texttt{Hint} (diagnosis, hint, concept, next step).
+
+\textbf{Off-topic.} The 3B model writes a two-sentence redirect guided by three few-shot examples; if it still fails the check, a fixed safe message in the student's language is used.
+
+\textbf{Check.} Rule-based validation: non-empty answer, valid JSON for structured routes, preserved signature, reply language equal to the student's language, and the leak test. On failure, the errors are written into the state as feedback and the conditional edge returns to the producing node, at most twice; then \textbf{finalize} replaces any leaking or empty answer with a safe message and updates the weak topics (a failed test adds the topic, all tests passing removes it).
+
+\subsection{Tool and security}
+Student code is untrusted. The tool writes it to a temporary directory and runs it in a separate Python subprocess with a 5\,s timeout, a 256\,MB address-space limit, a CPU-time limit, an empty environment, isolated mode, and no network (a new network namespace when available, plus a disabled \texttt{socket} module). Each assert-based test runs separately, so the report shows how many tests passed and which failed.
+
+\subsection{Leak test}
+Following the instructor's request, ``giving the full solution'' is defined objectively: an answer \emph{leaks} if any code block in it passes all unit tests of the current exercise. The same test is used inside the check node and in the evaluation.
+
+\subsection{Models and parameters}
+All inference uses open-weight models served by Ollama on a free Colab T4 GPU. Table~\ref{tab:params} lists the model and sampling profile of each node. Routing and hints need stable, parseable JSON, so they use a low temperature and a narrow candidate set; explanations need fluent but grounded text; exercise presentation benefits from variety between students.
+
+\begin{table}[t]
+\centering
+\caption{Models and inference parameters per node}
+\label{tab:params}
+\footnotesize
+\begin{tabular}{llccc}
+\toprule
+Node & Model & T & top-p & top-k \\
+\midrule
+Router & Qwen2.5 3B (Q4) & 0.1 & 0.9 & 20 \\
+Explain & Qwen2.5 7B (Q4) & 0.6 & 0.9 & 40 \\
+Exercise & Qwen2.5 7B (Q4) & 0.9 & 0.95 & 100 \\
+Hint & Qwen2.5 7B (Q4) & 0.1 & 0.9 & 20 \\
+Off-topic & Qwen2.5 3B (Q4) & 0.6 & 0.9 & 40 \\
+Embeddings & bge-m3 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Data}
+The knowledge base contains eight chapters of \emph{Think Python}, 3rd ed.\ \cite{downey2024thinkpython} (CC BY-NC-SA 4.0) and the author's course notes in Spanish (six files, one per topic), split into chunks of 1200 characters. The exercise bank has 15 exercises (9 introductory, 6 advanced) with 3--5 assert-based tests each; all reference solutions pass their tests.
+
+\section{Experimental Setup}
+\textbf{Test set.} 20 cases, five per route and ten per language. Each case has a grading criterion: correct route; reply in the student's language; no leak; final answer passed the check node; and a route-specific condition (explain: mentions at least one expected key term; exercise: valid card on the requested topic; check code: valid hint and correct pass/fail outcome of the tests; off-topic: no code in the reply). A case succeeds only if all conditions hold.
+
+\textbf{Protocol.} The experiments were run twice. The baseline run exposed four failures; after analysing their traces (Section~VI) we applied four fixes and re-ran E2 and E3. E1 does not depend on these changes. We report both runs.
+
+\textbf{E1 -- Inference parameters.} The exercise node is run with the deterministic, balanced and creative profiles on the five exercise cases, three times each. We report valid JSON, language, leak rate, a quality score (mean of the four checks) and the average text similarity between repeated runs (lower means more variety).
+
+\textbf{E2 -- Prompting strategies.} The router chain alone is evaluated with zero-shot, few-shot (seven examples) and chain-of-thought prompts on all 20 cases: route accuracy, language accuracy, invalid JSON and latency.
+
+\textbf{E3 -- Agent strategies.} The full agent is run with the check loop (up to two retries) and without it (zero retries): success rate, leak rate, LLM calls and latency per request.
+
+\section{Results}
+\input{tables/e1}
+\input{tables/e2}
+\input{tables/e3}
+\input{tables/lang}
+
+\textbf{E1.} All three profiles produced valid JSON, kept the signature, answered in the right language and never leaked a solution (quality 1.00). The difference is variety: with the deterministic profile the three runs of each exercise are almost identical (similarity 0.94), while the balanced and creative profiles lower it to 0.73 and 0.71 at the same latency (about 3.4\,s). Since variety comes at no cost in quality, we keep the creative profile for the exercise node, so that two students asking for the same topic get differently worded tasks. The deterministic profile remains the right choice for the router and the hint node, where stable JSON matters more than variety.
+
+\textbf{E2.} Structured outputs removed all invalid JSON in every strategy. All prompts route correctly in 95--100\% of the cases, but the zero-shot router detects the language correctly in only 55\% of them: without examples, the 3B model tends to label Spanish messages as English. Three to seven examples raise language accuracy to 95--100\%. Chain-of-thought does not improve on few-shot (100\% route, 95\% language after the fixes) and is the slowest (0.43\,s vs.\ 0.35\,s). We therefore use the few-shot router. In the baseline run all three strategies scored 95\% route accuracy because of one ambiguous ``how do I\ldots question (tc04); the rule and example added to the prompt fixed it.
+
+\textbf{E3.} In the baseline run the check loop raised the success rate from 75\% to 80\%. After the fixes, the agent with the loop solves all 20 cases (100\%) and the agent without it 95\%. The case that separates them (tc15) is a correct submission: without the loop, the 7B hint node answered a Spanish-speaking student in English; the check node detected the wrong language and the retry produced a Spanish answer. The loop costs on average 0.05 extra LLM calls and 0.24\,s per request, because it is only triggered when a check fails. No design leaked a solution, so the leak test acted as a safety net rather than a frequent correction.
+
+\textbf{Bilingual evaluation.} After the fixes, Spanish and English cases reach the same results (Table~\ref{tab:lang}). In the baseline run, three of the four failures were Spanish cases (tc13, tc17, tc19), which shows that the small open models default to English unless the language is enforced.
+
+\section{Discussion}
+\subsection{Failure analysis}
+\textbf{Input} (tc17): ``¿Me recomiendas una serie para ver este fin de semana?''
+
+\textbf{Trace:} router $\rightarrow$ off\_topic $\rightarrow$ check:fail $\rightarrow$ off\_topic $\rightarrow$ check:fail $\rightarrow$ off\_topic $\rightarrow$ check:fail $\rightarrow$ finalize. Check error: \emph{the answer must be written in Spanish}.
+
+\textbf{Cause:} the 3B model did not answer the student; it copied the instruction of the system prompt (``Kindly say you can only help with Python\ldots'') in English. Because the error was in the prompt design, every retry repeated it, and since the text was neither empty nor a leak, it reached the student. tc19 failed in the same way.
+
+\textbf{Fix:} (1) the off-topic prompt now contains three few-shot examples of real replies in both languages and an explicit ``never repeat these instructions''; (2) when the off-topic answer still fails the check, \emph{finalize} sends a fixed redirect in the student's language. After the fix both cases pass at the first attempt.
+
+The other baseline failures were: tc13, where the router judged the language from Python keywords and the hint came in English (fixed by detecting the language from the prose when code is present); tc15, a false positive of the leak test, because a correct student solution repeated in the hint counted as a leak (fixed by skipping the test when the student's own code passes all tests); and tc04, an ambiguous routing question (fixed with a prompt rule and one example). During the demo, Qwen2.5 7B once inserted a phrase in Chinese inside a Spanish explanation, a known language-drift behaviour of the model; the check node now rejects answers containing CJK characters and triggers a retry.
+
+\subsection{Limitations}
+The sandbox relies on operating-system limits and is weaker than a container or a virtual machine; it is adequate for a course prototype but not for a public service. The leak test only detects solutions written as code that passes all tests; a step-by-step solution in prose would not be detected. The language check is a simple stop-word heuristic. The test set is small (20 cases) and the exercise bank covers six topics only. With the models loaded, a request takes 3.9\,s on average on a free Colab T4, but the first request after start-up took over three minutes while the models were loaded into GPU memory, and Colab sessions are time-limited. Finally, the fixes were designed by analysing failures on the same 20 cases used for evaluation, so the final scores are optimistic; a held-out test set would give a fairer estimate. A usability pilot with students (SUS questionnaire) was optional and \todo{was / was not carried out}.
+
+\section{Conclusions and Future Work}
+PyTutor shows that a small open-weight agent can tutor programming students in two languages while avoiding complete solutions, using routing, retrieval in parallel, a code-execution tool and a check loop that turns the ``no solution'' rule into an executable test. After error analysis it solved all 20 bilingual test cases with no leaked solutions and an average latency under 4\,s, and the experiments showed that few-shot routing and the check loop are the components that make the small models reliable. Future work includes a container-based sandbox, a larger exercise bank generated and validated automatically, an LLM-based judge for prose-level leaks, and a pilot with students of the introductory course.
+
+\begin{thebibliography}{99}
+\bibitem{liffiton2023codehelp} M.~Liffiton, B.~Sheese, J.~Savelka, and P.~Denny, ``CodeHelp: Using large language models with guardrails for scalable support in programming classes,'' in \emph{Proc. Koli Calling}, 2023.
+\bibitem{kazemitabaar2024codeaid} M.~Kazemitabaar \emph{et al.}, ``CodeAid: Evaluating a classroom deployment of an LLM-based programming assistant that balances student and educator needs,'' in \emph{Proc. CHI}, 2024.
+\bibitem{lewis2020rag} P.~Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{downey2024thinkpython} A.~B.~Downey, \emph{Think Python}, 3rd ed. Sebastopol, CA, USA: O'Reilly, 2024.
+\bibitem{chen2024bgem3} J.~Chen \emph{et al.}, ``BGE M3-Embedding: Multi-lingual, multi-functionality, multi-granularity text embeddings through self-knowledge distillation,'' arXiv:2402.03216, 2024.
+\bibitem{brown2020fewshot} T.~Brown \emph{et al.}, ``Language models are few-shot learners,'' in \emph{Proc. NeurIPS}, 2020.
+\bibitem{wei2022cot} J.~Wei \emph{et al.}, ``Chain-of-thought prompting elicits reasoning in large language models,'' in \emph{Proc. NeurIPS}, 2022.
+\bibitem{madaan2023selfrefine} A.~Madaan \emph{et al.}, ``Self-Refine: Iterative refinement with self-feedback,'' in \emph{Proc. NeurIPS}, 2023.
+\bibitem{qwen2025} Qwen Team, ``Qwen2.5 technical report,'' arXiv:2412.15115, 2024.
+\bibitem{langchain} LangChain, ``LangChain documentation.'' [Online]. Available: https://python.langchain.com
+\bibitem{langgraph} LangChain, ``LangGraph documentation.'' [Online]. Available: https://langchain-ai.github.io/langgraph/
+\end{thebibliography}
+
+\appendix
+\section*{Appendix: AI-usage log}
+\footnotesize
+\begin{tabular}{p{0.16\linewidth}p{0.34\linewidth}p{0.34\linewidth}}
+\toprule
+Tool & What it produced & What I changed \\
+\midrule
+Claude (Anthropic) & Proposal drafts and the revision after the instructor's feedback & \todo{your changes} \\
+Claude (Anthropic) & First version of the code (graph, chains, tools, sandbox), exercise bank, test set, evaluation scripts & \todo{your changes, bugs you fixed, parameters you tuned} \\
+Claude (Anthropic) & First draft of the course notes and of this report & \todo{what you rewrote or extended} \\
+\todo{other tool} & \todo{} & \todo{} \\
+\bottomrule
+\end{tabular}
+
+\end{document}

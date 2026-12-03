@@ -1,0 +1,5 @@
+data/chroma/
+__pycache__/
+*.pyc
+ollama.log
+.ipynb_checkpoints/

@@ -1,0 +1,271 @@
+[
+  {
+    "id": "ex01",
+    "topic": "conditionals",
+    "level": "intro",
+    "title": "Grade label",
+    "statement_en": "Write a function that receives a grade from 0 to 10 and returns 'excellent' if it is 9 or more, 'pass' if it is 7 or more, and 'fail' otherwise.",
+    "statement_es": "Escribe una función que reciba una nota de 0 a 10 y devuelva 'excellent' si es 9 o más, 'pass' si es 7 o más y 'fail' en otro caso.",
+    "function_name": "grade_label",
+    "signature": "def grade_label(score):",
+    "example": "grade_label(8) -> 'pass'",
+    "tests": [
+      "assert grade_label(9.5) == 'excellent'",
+      "assert grade_label(9) == 'excellent'",
+      "assert grade_label(7) == 'pass'",
+      "assert grade_label(6.9) == 'fail'",
+      "assert grade_label(0) == 'fail'"
+    ],
+    "solution": "def grade_label(score):\n    if score >= 9:\n        return 'excellent'\n    elif score >= 7:\n        return 'pass'\n    return 'fail'"
+  },
+  {
+    "id": "ex02",
+    "topic": "conditionals",
+    "level": "intro",
+    "title": "Leap year",
+    "statement_en": "Write a function that returns True if a year is a leap year: divisible by 4, except years divisible by 100 that are not divisible by 400.",
+    "statement_es": "Escribe una función que devuelva True si un año es bisiesto: divisible por 4, excepto los divisibles por 100 que no lo son por 400.",
+    "function_name": "is_leap_year",
+    "signature": "def is_leap_year(year):",
+    "example": "is_leap_year(2024) -> True",
+    "tests": [
+      "assert is_leap_year(2024) is True",
+      "assert is_leap_year(2023) is False",
+      "assert is_leap_year(1900) is False",
+      "assert is_leap_year(2000) is True"
+    ],
+    "solution": "def is_leap_year(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)"
+  },
+  {
+    "id": "ex03",
+    "topic": "conditionals",
+    "level": "intro",
+    "title": "Largest of three",
+    "statement_en": "Write a function that returns the largest of three numbers without using the built-in max().",
+    "statement_es": "Escribe una función que devuelva el mayor de tres números sin usar la función max().",
+    "function_name": "max_of_three",
+    "signature": "def max_of_three(a, b, c):",
+    "example": "max_of_three(3, 9, 2) -> 9",
+    "tests": [
+      "assert max_of_three(3, 9, 2) == 9",
+      "assert max_of_three(10, 1, 5) == 10",
+      "assert max_of_three(-1, -7, -3) == -1",
+      "assert max_of_three(4, 4, 4) == 4"
+    ],
+    "solution": "def max_of_three(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m"
+  },
+  {
+    "id": "ex04",
+    "topic": "loops",
+    "level": "intro",
+    "title": "Sum of a list",
+    "statement_en": "Write a function that returns the sum of the numbers in a list using a loop (do not use sum()). An empty list sums 0.",
+    "statement_es": "Escribe una función que devuelva la suma de los números de una lista usando un bucle (sin usar sum()). Una lista vacía suma 0.",
+    "function_name": "sum_list",
+    "signature": "def sum_list(xs):",
+    "example": "sum_list([1, 2, 3]) -> 6",
+    "tests": [
+      "assert sum_list([1, 2, 3]) == 6",
+      "assert sum_list([]) == 0",
+      "assert sum_list([-5, 5, 10]) == 10",
+      "assert sum_list([7]) == 7"
+    ],
+    "solution": "def sum_list(xs):\n    total = 0\n    for x in xs:\n        total += x\n    return total"
+  },
+  {
+    "id": "ex05",
+    "topic": "loops",
+    "level": "intro",
+    "title": "FizzBuzz list",
+    "statement_en": "Write a function that returns a list with the numbers from 1 to n, replacing multiples of 3 by 'Fizz', multiples of 5 by 'Buzz' and multiples of both by 'FizzBuzz'.",
+    "statement_es": "Escribe una función que devuelva una lista con los números del 1 al n, cambiando los múltiplos de 3 por 'Fizz', los de 5 por 'Buzz' y los de ambos por 'FizzBuzz'.",
+    "function_name": "fizzbuzz_list",
+    "signature": "def fizzbuzz_list(n):",
+    "example": "fizzbuzz_list(5) -> [1, 2, 'Fizz', 4, 'Buzz']",
+    "tests": [
+      "assert fizzbuzz_list(5) == [1, 2, 'Fizz', 4, 'Buzz']",
+      "assert fizzbuzz_list(15)[-1] == 'FizzBuzz'",
+      "assert fizzbuzz_list(0) == []",
+      "assert len(fizzbuzz_list(30)) == 30"
+    ],
+    "solution": "def fizzbuzz_list(n):\n    out = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            out.append('FizzBuzz')\n        elif i % 3 == 0:\n            out.append('Fizz')\n        elif i % 5 == 0:\n            out.append('Buzz')\n        else:\n            out.append(i)\n    return out"
+  },
+  {
+    "id": "ex06",
+    "topic": "loops",
+    "level": "intro",
+    "title": "Linear search",
+    "statement_en": "Write a function that returns the index of the first occurrence of target in the list xs, or -1 if it is not there. Do not use index().",
+    "statement_es": "Escribe una función que devuelva la posición de la primera aparición de target en la lista xs, o -1 si no está. No uses index().",
+    "function_name": "first_index",
+    "signature": "def first_index(xs, target):",
+    "example": "first_index([4, 7, 7], 7) -> 1",
+    "tests": [
+      "assert first_index([4, 7, 7], 7) == 1",
+      "assert first_index([4, 7, 7], 4) == 0",
+      "assert first_index([], 3) == -1",
+      "assert first_index([1, 2], 9) == -1"
+    ],
+    "solution": "def first_index(xs, target):\n    for i in range(len(xs)):\n        if xs[i] == target:\n            return i\n    return -1"
+  },
+  {
+    "id": "ex07",
+    "topic": "functions",
+    "level": "intro",
+    "title": "Temperature converter",
+    "statement_en": "Write a function that converts Celsius to Fahrenheit (F = C * 9/5 + 32) and RETURNS the result rounded to 1 decimal (do not print it).",
+    "statement_es": "Escribe una función que convierta grados Celsius a Fahrenheit (F = C * 9/5 + 32) y DEVUELVA el resultado redondeado a 1 decimal (no lo imprimas).",
+    "function_name": "celsius_to_fahrenheit",
+    "signature": "def celsius_to_fahrenheit(c):",
+    "example": "celsius_to_fahrenheit(100) -> 212.0",
+    "tests": [
+      "assert celsius_to_fahrenheit(100) == 212.0",
+      "assert celsius_to_fahrenheit(0) == 32.0",
+      "assert celsius_to_fahrenheit(-40) == -40.0",
+      "assert celsius_to_fahrenheit(36.6) == 97.9"
+    ],
+    "solution": "def celsius_to_fahrenheit(c):\n    return round(c * 9 / 5 + 32, 1)"
+  },
+  {
+    "id": "ex08",
+    "topic": "functions",
+    "level": "intro",
+    "title": "Palindrome",
+    "statement_en": "Write a function that returns True if a text reads the same backwards, ignoring spaces and upper/lower case.",
+    "statement_es": "Escribe una función que devuelva True si un texto se lee igual al revés, ignorando espacios y mayúsculas.",
+    "function_name": "is_palindrome",
+    "signature": "def is_palindrome(text):",
+    "example": "is_palindrome('Anita lava la tina') -> True",
+    "tests": [
+      "assert is_palindrome('Anita lava la tina') is True",
+      "assert is_palindrome('python') is False",
+      "assert is_palindrome('') is True",
+      "assert is_palindrome('Oso') is True"
+    ],
+    "solution": "def is_palindrome(text):\n    t = text.replace(' ', '').lower()\n    return t == t[::-1]"
+  },
+  {
+    "id": "ex09",
+    "topic": "lists_dicts",
+    "level": "intro",
+    "title": "Word counter",
+    "statement_en": "Write a function that receives a text and returns a dictionary with how many times each word appears (lower case, split by spaces).",
+    "statement_es": "Escribe una función que reciba un texto y devuelva un diccionario con cuántas veces aparece cada palabra (en minúsculas, separando por espacios).",
+    "function_name": "word_count",
+    "signature": "def word_count(text):",
+    "example": "word_count('a b a') -> {'a': 2, 'b': 1}",
+    "tests": [
+      "assert word_count('a b a') == {'a': 2, 'b': 1}",
+      "assert word_count('') == {}",
+      "assert word_count('Hola hola HOLA') == {'hola': 3}"
+    ],
+    "solution": "def word_count(text):\n    counts = {}\n    for w in text.lower().split():\n        counts[w] = counts.get(w, 0) + 1\n    return counts"
+  },
+  {
+    "id": "ex10",
+    "topic": "lists_dicts",
+    "level": "intro",
+    "title": "Remove duplicates",
+    "statement_en": "Write a function that returns a new list without duplicates, keeping the order of first appearance.",
+    "statement_es": "Escribe una función que devuelva una lista nueva sin elementos repetidos, conservando el orden de la primera aparición.",
+    "function_name": "remove_duplicates",
+    "signature": "def remove_duplicates(xs):",
+    "example": "remove_duplicates([3, 1, 3, 2, 1]) -> [3, 1, 2]",
+    "tests": [
+      "assert remove_duplicates([3, 1, 3, 2, 1]) == [3, 1, 2]",
+      "assert remove_duplicates([]) == []",
+      "assert remove_duplicates(['a', 'a']) == ['a']",
+      "xs = [1, 1]; remove_duplicates(xs); assert xs == [1, 1]"
+    ],
+    "solution": "def remove_duplicates(xs):\n    out = []\n    for x in xs:\n        if x not in out:\n            out.append(x)\n    return out"
+  },
+  {
+    "id": "ex11",
+    "topic": "lists_dicts",
+    "level": "advanced",
+    "title": "Invert a dictionary",
+    "statement_en": "Write a function that inverts a dictionary: each value becomes a key whose value is the sorted list of the original keys that had it.",
+    "statement_es": "Escribe una función que invierta un diccionario: cada valor pasa a ser una clave cuyo valor es la lista ordenada de las claves originales que lo tenían.",
+    "function_name": "invert_dict",
+    "signature": "def invert_dict(d):",
+    "example": "invert_dict({'a': 1, 'b': 2, 'c': 1}) -> {1: ['a', 'c'], 2: ['b']}",
+    "tests": [
+      "assert invert_dict({'a': 1, 'b': 2, 'c': 1}) == {1: ['a', 'c'], 2: ['b']}",
+      "assert invert_dict({}) == {}",
+      "assert invert_dict({'z': 0, 'y': 0}) == {0: ['y', 'z']}"
+    ],
+    "solution": "def invert_dict(d):\n    out = {}\n    for k, v in d.items():\n        out.setdefault(v, []).append(k)\n    return {v: sorted(ks) for v, ks in out.items()}"
+  },
+  {
+    "id": "ex12",
+    "topic": "recursion",
+    "level": "advanced",
+    "title": "Recursive power",
+    "statement_en": "Write a RECURSIVE function that returns base raised to exp (exp is a non-negative integer) without using ** or pow().",
+    "statement_es": "Escribe una función RECURSIVA que devuelva base elevado a exp (exp es un entero no negativo) sin usar ** ni pow().",
+    "function_name": "power",
+    "signature": "def power(base, exp):",
+    "example": "power(2, 10) -> 1024",
+    "tests": [
+      "assert power(2, 10) == 1024",
+      "assert power(5, 0) == 1",
+      "assert power(3, 1) == 3",
+      "assert power(-2, 3) == -8"
+    ],
+    "solution": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)"
+  },
+  {
+    "id": "ex13",
+    "topic": "recursion",
+    "level": "advanced",
+    "title": "Flatten a nested list",
+    "statement_en": "Write a RECURSIVE function that receives a list that may contain other lists (at any depth) and returns a flat list with all the elements in order.",
+    "statement_es": "Escribe una función RECURSIVA que reciba una lista que puede contener otras listas (a cualquier profundidad) y devuelva una lista plana con todos los elementos en orden.",
+    "function_name": "flatten",
+    "signature": "def flatten(nested):",
+    "example": "flatten([1, [2, [3, 4]], 5]) -> [1, 2, 3, 4, 5]",
+    "tests": [
+      "assert flatten([1, [2, [3, 4]], 5]) == [1, 2, 3, 4, 5]",
+      "assert flatten([]) == []",
+      "assert flatten([[[]]]) == []",
+      "assert flatten([[1], 2]) == [1, 2]"
+    ],
+    "solution": "def flatten(nested):\n    out = []\n    for item in nested:\n        if isinstance(item, list):\n            out.extend(flatten(item))\n        else:\n            out.append(item)\n    return out"
+  },
+  {
+    "id": "ex14",
+    "topic": "classes",
+    "level": "advanced",
+    "title": "Bank account",
+    "statement_en": "Write a class BankAccount with an owner and a balance (default 0). Add deposit(amount), withdraw(amount) that raises ValueError if there is not enough money, and get_balance().",
+    "statement_es": "Escribe una clase BankAccount con un titular (owner) y un saldo (balance, por defecto 0). Añade deposit(amount), withdraw(amount) que lance ValueError si no hay saldo suficiente, y get_balance().",
+    "function_name": "BankAccount",
+    "signature": "class BankAccount:  # __init__(self, owner, balance=0)",
+    "example": "acc = BankAccount('Ana'); acc.deposit(50); acc.get_balance() -> 50",
+    "tests": [
+      "acc = BankAccount('Ana'); acc.deposit(50); assert acc.get_balance() == 50",
+      "acc = BankAccount('Ana', 100); acc.withdraw(30); assert acc.get_balance() == 70",
+      "acc = BankAccount('Ana', 10)\ntry:\n    acc.withdraw(20)\n    assert False, 'withdraw should raise ValueError'\nexcept ValueError:\n    pass",
+      "acc = BankAccount('Luis'); assert acc.owner == 'Luis' and acc.get_balance() == 0"
+    ],
+    "solution": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError('insufficient funds')\n        self.balance -= amount\n\n    def get_balance(self):\n        return self.balance"
+  },
+  {
+    "id": "ex15",
+    "topic": "classes",
+    "level": "advanced",
+    "title": "Rectangle",
+    "statement_en": "Write a class Rectangle created with width and height, with methods area(), perimeter() and is_square().",
+    "statement_es": "Escribe una clase Rectangle que se cree con width y height, con los métodos area(), perimeter() e is_square().",
+    "function_name": "Rectangle",
+    "signature": "class Rectangle:  # __init__(self, width, height)",
+    "example": "Rectangle(3, 4).area() -> 12",
+    "tests": [
+      "assert Rectangle(3, 4).area() == 12",
+      "assert Rectangle(3, 4).perimeter() == 14",
+      "assert Rectangle(5, 5).is_square() is True",
+      "assert Rectangle(2, 5).is_square() is False"
+    ],
+    "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\n    def is_square(self):\n        return self.width == self.height"
+  }
+]

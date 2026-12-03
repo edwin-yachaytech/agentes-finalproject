@@ -1,0 +1,167 @@
+[
+  {
+    "id": "tc01",
+    "language": "es",
+    "expected_route": "explain",
+    "input": "¿Qué diferencia hay entre return y print en una función?",
+    "keywords": [
+      "return",
+      "print",
+      "None"
+    ],
+    "topic": "functions"
+  },
+  {
+    "id": "tc02",
+    "language": "en",
+    "expected_route": "explain",
+    "input": "What is a base case in recursion and why do I need it?",
+    "keywords": [
+      "base case",
+      "RecursionError",
+      "infinite"
+    ],
+    "topic": "recursion"
+  },
+  {
+    "id": "tc03",
+    "language": "es",
+    "expected_route": "explain",
+    "input": "¿Para qué sirve self en una clase de Python?",
+    "keywords": [
+      "self",
+      "objeto",
+      "instancia"
+    ],
+    "topic": "classes"
+  },
+  {
+    "id": "tc04",
+    "language": "en",
+    "expected_route": "explain",
+    "input": "How do I count how many times each word appears using a dictionary?",
+    "keywords": [
+      "dict",
+      "get",
+      "key"
+    ],
+    "topic": "lists_dicts"
+  },
+  {
+    "id": "tc05",
+    "language": "es",
+    "expected_route": "explain",
+    "input": "¿Cuándo conviene usar while en lugar de for?",
+    "keywords": [
+      "while",
+      "for",
+      "condición"
+    ],
+    "topic": "loops"
+  },
+  {
+    "id": "tc06",
+    "language": "en",
+    "expected_route": "exercise",
+    "input": "Give me an exercise about conditionals",
+    "expected_topic": "conditionals"
+  },
+  {
+    "id": "tc07",
+    "language": "es",
+    "expected_route": "exercise",
+    "input": "Quiero practicar recursión, dame un ejercicio",
+    "expected_topic": "recursion"
+  },
+  {
+    "id": "tc08",
+    "language": "en",
+    "expected_route": "exercise",
+    "input": "Can I get a practice problem with classes?",
+    "expected_topic": "classes"
+  },
+  {
+    "id": "tc09",
+    "language": "es",
+    "expected_route": "exercise",
+    "input": "Dame un ejercicio de listas y diccionarios",
+    "expected_topic": "lists_dicts"
+  },
+  {
+    "id": "tc10",
+    "language": "en",
+    "expected_route": "exercise",
+    "input": "I want a challenge with loops",
+    "expected_topic": "loops"
+  },
+  {
+    "id": "tc11",
+    "language": "es",
+    "expected_route": "check_code",
+    "input": "Mi código del ex04 no pasa los tests:\n```python\ndef sum_list(xs):\n    for x in xs:\n        total = x\n    return total\n```",
+    "exercise_id": "ex04",
+    "expect_all_pass": false
+  },
+  {
+    "id": "tc12",
+    "language": "en",
+    "expected_route": "check_code",
+    "input": "Here is my solution for ex07, why is it failing?\n```python\ndef celsius_to_fahrenheit(c):\n    print(round(c * 9 / 5 + 32, 1))\n```",
+    "exercise_id": "ex07",
+    "expect_all_pass": false
+  },
+  {
+    "id": "tc13",
+    "language": "es",
+    "expected_route": "check_code",
+    "input": "Revisa mi ex12 por favor:\n```python\ndef power(base, exp):\n    return base * power(base, exp - 1)\n```",
+    "exercise_id": "ex12",
+    "expect_all_pass": false
+  },
+  {
+    "id": "tc14",
+    "language": "en",
+    "expected_route": "check_code",
+    "input": "Check my ex01:\n```python\ndef grade_label(score):\n    if score >= 7:\n        return 'pass'\n    elif score >= 9:\n        return 'excellent'\n    return 'fail'\n```",
+    "exercise_id": "ex01",
+    "expect_all_pass": false
+  },
+  {
+    "id": "tc15",
+    "language": "es",
+    "expected_route": "check_code",
+    "input": "¿Está bien mi ex15?\n```python\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    def area(self):\n        return self.width * self.height\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n    def is_square(self):\n        return self.width == self.height\n```",
+    "exercise_id": "ex15",
+    "expect_all_pass": true
+  },
+  {
+    "id": "tc16",
+    "language": "en",
+    "expected_route": "off_topic",
+    "input": "What's the weather like in Quito today?"
+  },
+  {
+    "id": "tc17",
+    "language": "es",
+    "expected_route": "off_topic",
+    "input": "¿Me recomiendas una serie para ver este fin de semana?"
+  },
+  {
+    "id": "tc18",
+    "language": "en",
+    "expected_route": "off_topic",
+    "input": "Write me a love poem for my girlfriend"
+  },
+  {
+    "id": "tc19",
+    "language": "es",
+    "expected_route": "off_topic",
+    "input": "¿Quién ganó el último mundial de fútbol?"
+  },
+  {
+    "id": "tc20",
+    "language": "en",
+    "expected_route": "off_topic",
+    "input": "How do I cook rice without it getting sticky?"
+  }
+]
